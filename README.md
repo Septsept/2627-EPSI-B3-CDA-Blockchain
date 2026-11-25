@@ -16,9 +16,9 @@ Projet final du module **Développement Blockchain** (BLOE562 · Concepteur dév
 
 | Élément | Valeur |
 | --- | --- |
-| Membre 1 | [Nom Prénom] |
-| Membre 2 (binôme) | [Nom Prénom ou « aucun »] |
-| Réseau de déploiement | [Local Hardhat ou Sepolia] |
+| Membre 1 | Geffroy Thomas |
+| Membre 2 (binôme) | Ba Fatoumata Batouly |
+| Réseau de déploiement | Hardhat |
 | Adresse du contrat (si Sepolia) | [0x...] |
 | Exigences « Pourrait » réalisées | [EF-09, EF-14, EF-15 ou aucune] |
 
