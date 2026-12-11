@@ -6,6 +6,8 @@ Projet final du module **Développement Blockchain** (BLOE562 · Concepteur dév
 
 - Cahier des charges : [docs/cahier-des-charges.md](docs/cahier-des-charges.md)
 - Modèle de note d'architecture : [docs/note-architecture.md](docs/note-architecture.md)
+- Interface du contrat : [docs/interface.md](docs/interface.md)
+- Application web : React (Vite) + ethers.js v6 + MetaMask, dans [front/](front/)
 - Date de remise : **14 décembre 2026**
 
 ---

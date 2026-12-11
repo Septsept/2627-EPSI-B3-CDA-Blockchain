@@ -4,6 +4,8 @@ Ce dossier accueille l'application web de TraceLot.
 
 La technologie est libre (HTML et JavaScript, Vite, React ou équivalent), à condition d'utiliser **ethers.js v6** et **MetaMask** (cahier des charges, section 9.1).
 
+**Choix retenu :** React (créé avec Vite) + ethers.js v6 + MetaMask. L'interface du contrat utilisée par le front est décrite dans [docs/interface.md](../docs/interface.md).
+
 ## Fonctionnalités attendues
 
 Voir le cahier des charges, section 6.2 (exigences EF-10 à EF-15).
