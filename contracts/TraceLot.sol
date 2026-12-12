@@ -3,25 +3,11 @@ pragma solidity ^0.8.24;
 
 import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 
-/// @title TraceLot
-/// @notice Registre de traçabilité de lots partagé entre producteurs,
-///         transporteurs et distributeurs.
-/// @dev Squelette du jalon J0 : signatures figées (voir docs/interface.md),
-///      corps des fonctions à écrire au jalon J1.
 contract TraceLot is AccessControl {
-    // ---------------------------------------------------------------------
-    // Rôles (EF-01, EF-02)
-    // ---------------------------------------------------------------------
-
     bytes32 public constant PRODUCTEUR_ROLE = keccak256("PRODUCTEUR_ROLE");
     bytes32 public constant TRANSPORTEUR_ROLE = keccak256("TRANSPORTEUR_ROLE");
     bytes32 public constant DISTRIBUTEUR_ROLE = keccak256("DISTRIBUTEUR_ROLE");
 
-    // ---------------------------------------------------------------------
-    // Données (EF-03 à EF-06)
-    // ---------------------------------------------------------------------
-
-    /// @dev Inexistant (0) est la valeur par défaut d'un lot jamais créé.
     enum Etat {
         Inexistant,
         Cree,
@@ -29,7 +15,6 @@ contract TraceLot is AccessControl {
         Livre
     }
 
-    /// @dev Acteur et date de chaque étape. Une étape non franchie vaut address(0) et 0.
     struct Lot {
         Etat etat;
         address producteur;
@@ -40,18 +25,9 @@ contract TraceLot is AccessControl {
         uint64 dateLivraison;
     }
 
-    /// @dev Référence => lot : accès direct, sans boucle (ENF-03).
     mapping(bytes32 => Lot) private lots;
 
-    // ---------------------------------------------------------------------
-    // Événements (EF-07)
-    // ---------------------------------------------------------------------
-
     event EtapeDeclaree(bytes32 indexed refLot, address indexed acteur, Etat nouvelEtat);
-
-    // ---------------------------------------------------------------------
-    // Erreurs personnalisées (EF-08)
-    // ---------------------------------------------------------------------
 
     error RoleManquant(address compte, bytes32 role);
     error LotInconnu(bytes32 refLot);
@@ -59,46 +35,56 @@ contract TraceLot is AccessControl {
     error EtapeHorsOrdre(bytes32 refLot, Etat etatActuel, Etat etatAttendu);
     error ReferenceVide();
 
-    // ---------------------------------------------------------------------
-    // Contrôle d'accès
-    // ---------------------------------------------------------------------
-
-    /// @dev Vérifie le rôle de msg.sender, jamais tx.origin (ENF-01, RG-04).
     modifier seulementRole(bytes32 role) {
         if (!hasRole(role, msg.sender)) revert RoleManquant(msg.sender, role);
         _;
     }
 
-    /// @dev Le déployeur devient administrateur du consortium (RG-05).
     constructor() {
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
     }
 
-    // ---------------------------------------------------------------------
-    // Écriture
-    // ---------------------------------------------------------------------
-
-    /// @notice Crée un lot à l'état Créé (EF-03).
     function creerLot(bytes32 refLot) external seulementRole(PRODUCTEUR_ROLE) {
-        // À compléter au J1
+        if (refLot == bytes32(0)) revert ReferenceVide();
+        Lot storage lot = lots[refLot];
+        if (lot.etat != Etat.Inexistant) revert LotDejaExistant(refLot);
+
+        lot.etat = Etat.Cree;
+        lot.producteur = msg.sender;
+        lot.dateCreation = uint64(block.timestamp);
+
+        emit EtapeDeclaree(refLot, msg.sender, Etat.Cree);
     }
 
-    /// @notice Prend en charge un lot créé : Créé -> En transit (EF-04).
     function prendreEnCharge(bytes32 refLot) external seulementRole(TRANSPORTEUR_ROLE) {
-        // À compléter au J1
+        Lot storage lot = _lotDansEtat(refLot, Etat.Cree);
+
+        lot.etat = Etat.EnTransit;
+        lot.transporteur = msg.sender;
+        lot.datePriseEnCharge = uint64(block.timestamp);
+
+        emit EtapeDeclaree(refLot, msg.sender, Etat.EnTransit);
     }
 
-    /// @notice Réceptionne un lot en transit : En transit -> Livré (EF-05).
     function receptionner(bytes32 refLot) external seulementRole(DISTRIBUTEUR_ROLE) {
-        // À compléter au J1
+        Lot storage lot = _lotDansEtat(refLot, Etat.EnTransit);
+
+        lot.etat = Etat.Livre;
+        lot.distributeur = msg.sender;
+        lot.dateLivraison = uint64(block.timestamp);
+
+        emit EtapeDeclaree(refLot, msg.sender, Etat.Livre);
     }
 
-    // ---------------------------------------------------------------------
-    // Lecture (gratuite, sans wallet : EF-06, RG-08)
-    // ---------------------------------------------------------------------
-
-    /// @notice Renvoie l'état et les acteurs/dates de chaque étape d'un lot.
     function lireLot(bytes32 refLot) external view returns (Lot memory) {
-        // À compléter au J1
+        Lot memory lot = lots[refLot];
+        if (lot.etat == Etat.Inexistant) revert LotInconnu(refLot);
+        return lot;
+    }
+
+    function _lotDansEtat(bytes32 refLot, Etat etatAttendu) private view returns (Lot storage lot) {
+        lot = lots[refLot];
+        if (lot.etat == Etat.Inexistant) revert LotInconnu(refLot);
+        if (lot.etat != etatAttendu) revert EtapeHorsOrdre(refLot, lot.etat, etatAttendu);
     }
 }
