@@ -63,19 +63,24 @@ Le test de départ doit passer.
 | `npm run build` | Compile les contrats |
 | `npm test` | Lance les tests |
 | `npm run node` | Démarre un réseau local sur `http://127.0.0.1:8545` |
-| `npm run deploy:local` | Déploie le contrat sur le réseau local (le réseau doit être démarré) |
+| `npm run deploy:local` | Déploie le contrat sur le réseau local (le réseau doit être démarré) et exporte son adresse et son ABI vers `front/src/contrat.json` |
+| `npm run roles:local` | Attribue les rôles producteur, transporteur et distributeur aux comptes de test n°1, 2 et 3 |
+| `npm run demo:local` | Crée trois lots de démonstration : `LOT-2026-0001` (Livré), `LOT-2026-0002` (En transit), `LOT-2026-0003` (Créé) |
 | `npm run deploy:sepolia` | Déploie le contrat sur le testnet Sepolia (facultatif, voir plus bas) |
+| `npm run front:install` | Installe les dépendances de l'application web |
+| `npm run dev` | Lance l'application web sur `http://localhost:5173` |
 
 ---
 
 ## Structure du projet
 
 ```
-contracts/          Smart contract TraceLot (à compléter)
-test/               Tests automatisés du contrat (à compléter)
+contracts/          Smart contract TraceLot
+test/               Tests automatisés du contrat
 ignition/modules/   Module de déploiement Hardhat Ignition
-front/              Application web (technologie libre)
-docs/               Cahier des charges et note d'architecture
+scripts/            Export de l'adresse et de l'ABI vers le front, rôles et lots de démonstration en local
+front/              Application web (React, Vite, ethers.js v6)
+docs/               Cahier des charges, interface du contrat, couverture des tests, note d'architecture
 hardhat.config.ts   Configuration Hardhat
 ```
 
@@ -95,14 +100,33 @@ npm run node
 npm run deploy:local
 ```
 
-L'adresse du contrat s'affiche à la fin du déploiement : notez-la pour l'application web.
+L'adresse du contrat s'affiche à la fin du déploiement et est copiée automatiquement, avec l'ABI, dans `front/src/contrat.json`.
 
-3. Dans MetaMask, ajoutez le réseau local :
+3. Attribuez les rôles aux comptes de test n°1 (producteur), n°2 (transporteur) et n°3 (distributeur) :
+
+```bash
+npm run roles:local
+```
+
+Facultatif : créez trois lots de démonstration (`LOT-2026-0001` livré, `LOT-2026-0002` en transit, `LOT-2026-0003` créé) pour tester la consultation :
+
+```bash
+npm run demo:local
+```
+
+4. Lancez l'application web, puis ouvrez http://localhost:5173 :
+
+```bash
+npm run front:install
+npm run dev
+```
+
+5. Dans MetaMask, ajoutez le réseau local :
    - URL RPC : `http://127.0.0.1:8545`
    - ID de chaîne : `31337`
    - Symbole : `ETH`
 
-4. Importez dans MetaMask un ou plusieurs comptes de test affichés par `npm run node` (clé privée). Ces comptes sont publics et ne servent qu'en local : n'y envoyez jamais de vrais fonds.
+6. Importez dans MetaMask un ou plusieurs comptes de test affichés par `npm run node` (clé privée). Ces comptes sont publics et ne servent qu'en local : n'y envoyez jamais de vrais fonds.
 
 Si vous redémarrez le réseau local, la chaîne repart de zéro : redéployez le contrat et, dans MetaMask, effacez l'historique du compte (Paramètres, Avancé).
 
