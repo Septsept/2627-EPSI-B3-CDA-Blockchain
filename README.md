@@ -26,8 +26,7 @@ Projet final du module **Développement Blockchain** (BLOE562 · Concepteur dév
 
 | Élément                          | Valeur                          |
 | -------------------------------- | ------------------------------- |
-| Membre 1                         | ALTOUKHI Humam                  |
-| Membre 2 (binôme)                | aucun                           |
+| Membre                           | ALTOUKHI Humam                  |
 | Réseau de déploiement            | Local Hardhat                   |
 | Adresse du contrat (si Sepolia)  | non applicable                  |
 | Exigences « Pourrait » réalisées | aucune                          |
