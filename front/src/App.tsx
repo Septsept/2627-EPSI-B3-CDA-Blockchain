@@ -1,51 +1,29 @@
 
 import { useCallback, useEffect, useState } from "react";
-import { BrowserProvider, Contract, isAddress } from "ethers";
-import abi from "./contracts/TraceLot.abi.json";
+import type { BrowserProvider } from "ethers";
+
+import {
+  assignRole,
+  getBrowserProvider,
+  getErrorMessage,
+  LOCAL_CHAIN_ID,
+  readWalletInfo,
+  removeRole,
+  requestWalletConnection,
+  ROLE_NAMES,
+  type Role,
+  type WalletInfo,
+} from "./services/traceLot";
+
 import "./App.css";
-
-const CONTRACT_ADDRESS = import.meta.env.VITE_TRACELOT_CONTRACT_ADDRESS;
-const LOCAL_CHAIN_ID = 31337n;
-
-const ROLE_NAMES = [
-  "Producteur",
-  "Transporteur",
-  "Distributeur",
-] as const;
-
-type WalletInfo = {
-  address: string;
-  chainId: bigint;
-  roles: string[];
-  isAdmin: boolean;
-};
-
-function getErrorMessage(error: unknown): string {
-  const err = error as {
-    code?: number | string;
-    shortMessage?: string;
-    message?: string;
-  };
-
-  if (err.code === 4001 || err.code === "ACTION_REJECTED") {
-    return "Vous avez refusé la demande dans MetaMask.";
-  }
-
-  if (err.code === "METAMASK_NOT_INSTALLED") {
-    return "MetaMask n'est pas installé dans votre navigateur.";
-  }
-
-  if (err.code === "CONTRACT_NOT_CONFIGURED") {
-    return "L'adresse du contrat n'est pas configurée.";
-  }
-
-  return err.shortMessage || err.message || "Une erreur inattendue est survenue.";
-}
 
 function App() {
   const [wallet, setWallet] = useState<WalletInfo | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const [targetAddress, setTargetAddress] = useState("");
+  const [selectedRole, setSelectedRole] = useState<Role>(0);
 
   const refreshWallet = useCallback(async () => {
     if (!window.ethereum) {
@@ -54,7 +32,7 @@ function App() {
     }
 
     try {
-      const provider = new BrowserProvider(window.ethereum);
+      const provider: BrowserProvider = getBrowserProvider();
       const accounts = (await provider.send("eth_accounts", [])) as string[];
 
       if (accounts.length === 0) {
@@ -62,45 +40,8 @@ function App() {
         return;
       }
 
-      const network = await provider.getNetwork();
-      const address = accounts[0];
-
-      let roles: string[] = [];
-      let isAdmin = false;
-
-      if (network.chainId === LOCAL_CHAIN_ID) {
-        if (!CONTRACT_ADDRESS || !isAddress(CONTRACT_ADDRESS)) {
-          throw Object.assign(
-            new Error("Contract address not configured"),
-            { code: "CONTRACT_NOT_CONFIGURED" }
-          );
-        }
-
-        const contract = new Contract(
-          CONTRACT_ADDRESS,
-          abi,
-          provider
-        );
-
-        const roleChecks = await Promise.all(
-          ROLE_NAMES.map((_, index) =>
-            contract.roles(address, index) as Promise<boolean>
-          )
-        );
-
-        roles = ROLE_NAMES.filter((_, index) => roleChecks[index]);
-
-        const adminAddress = await contract.admin();
-        isAdmin = adminAddress.toLowerCase() === address.toLowerCase();
-      }
-
-      setWallet({
-        address,
-        chainId: network.chainId,
-        roles,
-        isAdmin,
-      });
-
+      const info = await readWalletInfo(provider, accounts[0]);
+      setWallet(info);
       setError("");
     } catch (err) {
       setError(getErrorMessage(err));
@@ -108,18 +49,11 @@ function App() {
   }, []);
 
   const connectWallet = async () => {
-    if (!window.ethereum) {
-      setError("MetaMask n'est pas installé dans votre navigateur.");
-      return;
-    }
-
     try {
       setLoading(true);
       setError("");
 
-      const provider = new BrowserProvider(window.ethereum);
-      await provider.send("eth_requestAccounts", []);
-
+      await requestWalletConnection();
       await refreshWallet();
     } catch (err) {
       setError(getErrorMessage(err));
@@ -129,15 +63,34 @@ function App() {
   };
 
   const disconnectWallet = () => {
-    // Cela déconnecte l'interface, pas les permissions MetaMask.
     setWallet(null);
     setError("");
+  };
+
+  const handleRoleChange = async (action: "assign" | "remove") => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const transaction =
+        action === "assign"
+          ? await assignRole(targetAddress, selectedRole as Role)
+          : await removeRole(targetAddress, selectedRole as Role);
+
+      await transaction.wait();
+      await refreshWallet();
+
+      setTargetAddress("");
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     let active = true;
 
-    // Vérifier le portefeuille après l'exécution de l'effet.
     const initializeWallet = async () => {
       await Promise.resolve();
 
@@ -227,35 +180,29 @@ function App() {
             <div className="account-info">
               <span className="info-label">Réseau</span>
               <strong>
-                {isCorrectNetwork
-                  ? "Hardhat Local"
-                  : "Réseau incorrect"}
+                {isCorrectNetwork ? "Hardhat Local" : "Réseau incorrect"}
               </strong>
             </div>
 
             {isCorrectNetwork && (
-              <>
-                <div className="account-info">
-                  <span className="info-label">Rôles attribués</span>
-                  <div className="roles">
-                    {wallet.isAdmin && (
-                      <span className="role admin">Administrateur</span>
-                    )}
+              <div className="account-info">
+                <span className="info-label">Rôles attribués</span>
+                <div className="roles">
+                  {wallet.isAdmin && (
+                    <span className="role admin">Administrateur</span>
+                  )}
 
-                    {wallet.roles.length > 0 ? (
-                      wallet.roles.map((role) => (
-                        <span className="role" key={role}>
-                          {role}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="no-role">
-                        Aucun rôle attribué
+                  {wallet.roles.length > 0 ? (
+                    wallet.roles.map((role) => (
+                      <span className="role" key={role}>
+                        {ROLE_NAMES[role]}
                       </span>
-                    )}
-                  </div>
+                    ))
+                  ) : (
+                    <span className="no-role">Aucun rôle attribué</span>
+                  )}
                 </div>
-              </>
+              </div>
             )}
 
             <button
@@ -280,6 +227,59 @@ function App() {
           </div>
         )}
       </section>
+
+      {wallet?.isAdmin && isCorrectNetwork && (
+        <section className="wallet-card admin-card">
+          <div className="section-heading">
+            <div>
+              <h2>Gestion des rôles</h2>
+              <p>Attribuez ou retirez un rôle à une adresse Ethereum.</p>
+            </div>
+          </div>
+
+          <label htmlFor="target-address">Adresse Ethereum</label>
+          <input
+            id="target-address"
+            type="text"
+            value={targetAddress}
+            onChange={(event) => setTargetAddress(event.target.value)}
+            placeholder="0x..."
+            disabled={loading}
+          />
+
+          <label htmlFor="selected-role">Rôle</label>
+          <select
+            id="selected-role"
+            value={selectedRole}
+            onChange={(event) => setSelectedRole(Number(event.target.value) as Role)}
+            disabled={loading}
+          >
+            {ROLE_NAMES.map((name, index) => (
+              <option key={name} value={index}>
+                {name}
+              </option>
+            ))}
+          </select>
+
+          <div className="role-actions">
+            <button
+              className="primary-button"
+              onClick={() => void handleRoleChange("assign")}
+              disabled={loading || !targetAddress.trim()}
+            >
+              Attribuer le rôle
+            </button>
+
+            <button
+              className="secondary-button"
+              onClick={() => void handleRoleChange("remove")}
+              disabled={loading || !targetAddress.trim()}
+            >
+              Retirer le rôle
+            </button>
+          </div>
+        </section>
+      )}
 
       <footer>
         <p>TraceLot · Projet Blockchain EPSI · 2026</p>

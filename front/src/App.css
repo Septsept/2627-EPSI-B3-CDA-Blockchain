@@ -1,204 +1,41 @@
-
-.app {
-  width: min(100% - 40px, 900px);
-  margin: 0 auto;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+.admin-card {
+  margin-top: 24px;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 28px 0;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.logo {
-  font-size: 25px;
-  font-weight: 800;
-  color: #2563eb;
-}
-
-.header p,
-.section-heading p {
-  margin: 5px 0 0;
-  color: #64748b;
-  font-size: 14px;
-}
-
-.network-badge {
-  background: #eff6ff;
-  color: #1d4ed8;
-  padding: 9px 14px;
-  border-radius: 20px;
-  font-size: 13px;
-}
-
-.welcome {
-  padding: 65px 0 35px;
-}
-
-.eyebrow {
-  color: #2563eb;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-}
-
-.welcome h1 {
-  font-size: clamp(32px, 5vw, 46px);
-  margin: 12px 0;
-  letter-spacing: -1.5px;
-}
-
-.welcome p {
-  color: #64748b;
-  line-height: 1.6;
-}
-
-.wallet-card {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 28px;
-  box-shadow: 0 8px 30px rgb(15 23 42 / 5%);
-}
-
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-}
-
-.section-heading h2 {
-  margin: 0;
-  font-size: 20px;
-}
-
-.wallet-icon {
-  display: grid;
-  place-items: center;
-  width: 45px;
-  height: 45px;
-  border-radius: 12px;
-  background: #eff6ff;
-  color: #2563eb;
-  font-weight: 800;
-}
-
-.primary-button,
-.secondary-button {
-  border: 0;
-  border-radius: 9px;
-  padding: 13px 20px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.primary-button {
-  width: 100%;
-  color: white;
-  background: #2563eb;
-}
-
-.primary-button:hover {
-  background: #1d4ed8;
-}
-
-.primary-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.secondary-button {
-  margin-top: 25px;
+.admin-card label {
+  display: block;
+  margin: 16px 0 8px;
   color: #334155;
-  background: #f1f5f9;
-}
-
-.account-info {
-  padding: 16px 0;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.info-label {
-  color: #64748b;
-  font-size: 13px;
-}
-
-.account-info strong {
   font-size: 14px;
-  overflow-wrap: anywhere;
+  font-weight: 600;
 }
 
-.roles {
+.admin-card input,
+.admin-card select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #0f172a;
+  font: inherit;
+}
+
+.admin-card input:focus,
+.admin-card select:focus {
+  outline: 2px solid #93c5fd;
+  border-color: #2563eb;
+}
+
+.role-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
+  margin-top: 20px;
 }
 
-.role {
-  background: #eff6ff;
-  color: #1d4ed8;
-  padding: 7px 11px;
-  border-radius: 20px;
-  font-size: 13px;
-}
-
-.role.admin {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.no-role {
-  color: #64748b;
-  font-size: 13px;
-}
-
-.warning,
-.error-message {
-  margin-top: 18px;
-  padding: 13px;
-  border-radius: 8px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.warning {
-  background: #fffbeb;
-  color: #92400e;
-}
-
-.error-message {
-  background: #fef2f2;
-  color: #b91c1c;
-}
-
-footer {
-  margin-top: auto;
-  padding: 35px 0 20px;
-  text-align: center;
-  color: #94a3b8;
-  font-size: 13px;
-}
-
-@media (max-width: 600px) {
-  .header {
-    align-items: flex-start;
-    gap: 15px;
-  }
-
-  .network-badge {
-    font-size: 11px;
-  }
-
-  .wallet-card {
-    padding: 20px;
-  }
+.role-actions .primary-button,
+.role-actions .secondary-button {
+  flex: 1;
+  margin: 0;
 }
