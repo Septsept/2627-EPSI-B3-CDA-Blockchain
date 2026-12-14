@@ -11,8 +11,12 @@
     "build": "hardhat build",
     "test": "hardhat test",
     "node": "hardhat node",
-    "deploy:local": "hardhat ignition deploy ignition/modules/TraceLot.ts --network localhost",
-    "deploy:sepolia": "hardhat ignition deploy ignition/modules/TraceLot.ts --network sepolia"
+    "deploy:local": "hardhat ignition deploy ignition/modules/TraceLot.ts --network localhost --reset && hardhat run scripts/exporter-front.ts --network localhost",
+    "deploy:sepolia": "hardhat ignition deploy ignition/modules/TraceLot.ts --network sepolia && hardhat run scripts/exporter-front.ts --network sepolia",
+    "roles:local": "hardhat run scripts/roles-local.ts --network localhost",
+    "demo:local": "hardhat run scripts/demo-local.ts --network localhost",
+    "front:install": "npm --prefix front install",
+    "dev": "npm --prefix front run dev"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^4.2.2",
