@@ -17,6 +17,7 @@ La technologie est libre (HTML et JavaScript, Vite, React ou équivalent), à co
 | Suivi de la transaction : vérification, signature, en attente, confirmée, refusée | ENF-09 |
 | Consultation d'un lot par sa référence : état courant et historique (acteur, date) sans wallet | EF-12, RG-08 |
 | Message clair pour chaque erreur du contrat, une signature refusée, un réseau injoignable | EF-13 |
+| Bonus : liste des dernières étapes mise à jour en direct à chaque événement `EtapeDeclaree`, sans recharger la page ; le lot consulté est actualisé s'il change | EF-14 |
 
 Avant d'ouvrir MetaMask, l'opération est simulée sur le nœud (`staticCall`) : une déclaration refusée par le contrat
 est expliquée tout de suite, sans faire signer de transaction vouée à l'échec.
@@ -43,7 +44,7 @@ L'URL du nœud vaut `http://127.0.0.1:8545` par défaut. Pour la changer, copier
 src/lib/contrat.js   Connexion en lecture seule (ethers.js), conversion des références
 src/lib/wallet.js    MetaMask : rôles du compte, changement de réseau, contrat signé
 src/lib/erreurs.js   Traduction des erreurs du contrat, du wallet et du réseau en messages clairs
-src/views/           Composants de lecture : consultation d'un lot et historique (EF-12, EF-13)
+src/views/           Composants de lecture : consultation d'un lot, historique et étapes en direct (EF-12, EF-13, EF-14)
 src/actions/         Composants d'écriture : wallet, déclaration d'étapes, suivi de transaction (EF-10, EF-11, ENF-09)
 ```
 

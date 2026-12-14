@@ -68,7 +68,6 @@ export function useWallet() {
 
   return {
     compte,
-    chaine,
     roles,
     rolesCharges,
     erreur,

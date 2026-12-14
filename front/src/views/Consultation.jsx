@@ -3,7 +3,7 @@ import { lireLot } from "../lib/contrat.js";
 import { messageErreur } from "../lib/erreurs.js";
 import HistoriqueLot from "./HistoriqueLot.jsx";
 
-export default function Consultation({ demande }) {
+export default function Consultation({ demande, etapeEnDirect }) {
   const [reference, setReference] = useState("");
   const [lot, setLot] = useState(null);
   const [erreur, setErreur] = useState("");
@@ -30,6 +30,12 @@ export default function Consultation({ demande }) {
     setReference(demande.reference);
     chercher(demande.reference);
   }, [demande]);
+
+  const referenceAffichee = lot?.reference;
+
+  useEffect(() => {
+    if (etapeEnDirect && etapeEnDirect.reference === referenceAffichee) chercher(referenceAffichee);
+  }, [etapeEnDirect]);
 
   function rechercher(evenement) {
     evenement.preventDefault();

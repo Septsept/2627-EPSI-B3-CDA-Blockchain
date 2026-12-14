@@ -444,3 +444,87 @@ main {
   background: var(--erreur);
   color: #fff;
 }
+
+.direct-entete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--texte-doux);
+  margin-bottom: 12px;
+}
+
+.direct-pastille {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--succes);
+  animation: pulsation 2s ease-in-out infinite;
+}
+
+@keyframes pulsation {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.flux {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.flux-ligne {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 8px;
+  border-top: 1px solid var(--bordure);
+  border-radius: 6px;
+}
+
+.flux-ligne:first-child {
+  border-top: none;
+}
+
+.flux-nouvelle {
+  animation: apparition 3s ease-out;
+}
+
+@keyframes apparition {
+  from {
+    background: var(--succes-doux);
+  }
+}
+
+.flux-contenu {
+  min-width: 0;
+}
+
+.flux-contenu .date {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.lien {
+  padding: 0;
+  background: none;
+  color: var(--texte);
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .direct-pastille,
+  .flux-nouvelle {
+    animation: none;
+  }
+}
+
+.flux .badge {
+  flex: none;
+  min-width: 84px;
+  text-align: center;
+}
