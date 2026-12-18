@@ -175,6 +175,11 @@
             "internalType": "uint64",
             "name": "dateLivraison",
             "type": "uint64"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "empreinte",
+            "type": "bytes32"
           }
         ],
         "internalType": "struct TraceLot.Lot",
@@ -190,6 +195,11 @@
       {
         "internalType": "bytes32",
         "name": "refLot",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "empreinte",
         "type": "bytes32"
       }
     ],
