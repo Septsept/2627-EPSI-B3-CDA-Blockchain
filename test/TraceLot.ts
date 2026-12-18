@@ -10,6 +10,10 @@ const ETAT = { Inexistant: 0n, Cree: 1n, EnTransit: 2n, Livre: 3n };
 // Référence d'un lot : hash du texte, sans donnée personnelle (RG-09)
 const REF = ethers.id("LOT-001");
 
+// Empreinte d'un document (EF-09) : seul le hash est inscrit, le document reste hors chaîne
+const EMPREINTE = ethers.keccak256(ethers.toUtf8Bytes("Bon de fabrication LOT-001"));
+const SANS_DOC = ethers.ZeroHash;
+
 async function deployerContrat() {
   return ethers.deployContract("TraceLot");
 }
@@ -57,7 +61,7 @@ describe("TraceLot", function () {
         .to.emit(tracelot, "RoleRetire")
         .withArgs(producteur.address, ROLE.Producteur);
 
-      await expect(tracelot.connect(producteur).creerLot(REF))
+      await expect(tracelot.connect(producteur).creerLot(REF, SANS_DOC))
         .to.be.revertedWithCustomError(tracelot, "RoleManquant")
         .withArgs(ROLE.Producteur);
     });
@@ -78,7 +82,7 @@ describe("TraceLot", function () {
   // ---------- Création (EF-03, EF-07, RG-01) ----------
   describe("création d'un lot", function () {
     it("un producteur crée un lot : état Créé, acteur et date enregistrés", async function () {
-      await tracelot.connect(producteur).creerLot(REF);
+      await tracelot.connect(producteur).creerLot(REF, SANS_DOC);
 
       const lot = await tracelot.consulter(REF);
       const bloc = await ethers.provider.getBlock("latest");
@@ -88,22 +92,37 @@ describe("TraceLot", function () {
       expect(lot.dateCreation).to.equal(BigInt(bloc!.timestamp)); // RG-07
     });
 
+    it("enregistre l'empreinte du document associée à la création (EF-09)", async function () {
+      await tracelot.connect(producteur).creerLot(REF, EMPREINTE);
+
+      const lot = await tracelot.consulter(REF);
+      expect(lot.empreinte).to.equal(EMPREINTE);
+    });
+
+    it("accepte une création sans document : empreinte nulle", async function () {
+      await tracelot.connect(producteur).creerLot(REF, SANS_DOC);
+
+      const lot = await tracelot.consulter(REF);
+      expect(lot.etat).to.equal(ETAT.Cree);
+      expect(lot.empreinte).to.equal(SANS_DOC);
+    });
+
     it("émet EtapeDeclaree avec la référence, l'acteur et le nouvel état", async function () {
-      await expect(tracelot.connect(producteur).creerLot(REF))
+      await expect(tracelot.connect(producteur).creerLot(REF, SANS_DOC))
         .to.emit(tracelot, "EtapeDeclaree")
         .withArgs(REF, producteur.address, ETAT.Cree);
     });
 
     it("refuse la création sans le rôle producteur", async function () {
-      await expect(tracelot.connect(intrus).creerLot(REF))
+      await expect(tracelot.connect(intrus).creerLot(REF, SANS_DOC))
         .to.be.revertedWithCustomError(tracelot, "RoleManquant")
         .withArgs(ROLE.Producteur);
     });
 
     it("refuse une référence déjà utilisée", async function () {
-      await tracelot.connect(producteur).creerLot(REF);
+      await tracelot.connect(producteur).creerLot(REF, SANS_DOC);
       await expect(
-        tracelot.connect(producteur).creerLot(REF),
+        tracelot.connect(producteur).creerLot(REF, SANS_DOC),
       ).to.be.revertedWithCustomError(tracelot, "LotDejaExistant");
     });
   });
@@ -111,7 +130,7 @@ describe("TraceLot", function () {
   // ---------- Prise en charge (EF-04) ----------
   describe("prise en charge", function () {
     beforeEach(async function () {
-      await tracelot.connect(producteur).creerLot(REF);
+      await tracelot.connect(producteur).creerLot(REF, SANS_DOC);
     });
 
     it("un transporteur prend en charge un lot créé : état En transit", async function () {
@@ -148,7 +167,7 @@ describe("TraceLot", function () {
   // ---------- Réception (EF-05) ----------
   describe("réception", function () {
     beforeEach(async function () {
-      await tracelot.connect(producteur).creerLot(REF);
+      await tracelot.connect(producteur).creerLot(REF, SANS_DOC);
     });
 
     it("un distributeur réceptionne un lot en transit : état Livré", async function () {
@@ -202,7 +221,7 @@ describe("TraceLot", function () {
     });
 
     it("renvoie l'historique complet après le cycle entier, sans rôle requis", async function () {
-      await tracelot.connect(producteur).creerLot(REF);
+      await tracelot.connect(producteur).creerLot(REF, EMPREINTE);
       await tracelot.connect(transporteur).prendreEnCharge(REF);
       await tracelot.connect(distributeur).receptionner(REF);
 
@@ -213,6 +232,7 @@ describe("TraceLot", function () {
       expect(lot.producteur).to.equal(producteur.address);
       expect(lot.transporteur).to.equal(transporteur.address);
       expect(lot.distributeur).to.equal(distributeur.address);
+      expect(lot.empreinte).to.equal(EMPREINTE); // inchangée par les étapes suivantes
       expect(lot.dateCreation).to.be.lessThanOrEqual(lot.datePriseEnCharge);
       expect(lot.datePriseEnCharge).to.be.lessThanOrEqual(lot.dateLivraison);
     });

@@ -9,6 +9,8 @@ contract TraceLot {
     enum Etat { Inexistant, Cree, EnTransit, Livre }
 
     /// @dev Une étape = un acteur + une date. Rien n'est jamais réécrit (RG-03).
+    ///      `empreinte` : keccak256 d'un document du lot (EF-09), le document
+    ///      lui-même reste hors chaîne ; bytes32(0) si aucun document.
     struct Lot {
         Etat etat;
         address producteur;
@@ -17,6 +19,7 @@ contract TraceLot {
         uint64 datePriseEnCharge;
         address distributeur;
         uint64 dateLivraison;
+        bytes32 empreinte;
     }
 
     /// @notice Compte qui a déployé le contrat (RG-05).
@@ -67,13 +70,15 @@ contract TraceLot {
 
     // ---------- Étapes du cycle de vie (EF-03, EF-04, EF-05) ----------
 
-    function creerLot(bytes32 refLot) external surRole(Role.Producteur) {
+    /// @param empreinte keccak256 du bon de fabrication, calculé hors chaîne (EF-09) ; 0 si aucun.
+    function creerLot(bytes32 refLot, bytes32 empreinte) external surRole(Role.Producteur) {
         Lot storage lot = lots[refLot];
         if (lot.etat != Etat.Inexistant) revert LotDejaExistant();
 
         lot.etat = Etat.Cree;
         lot.producteur = msg.sender;
         lot.dateCreation = uint64(block.timestamp);
+        lot.empreinte = empreinte;
 
         emit EtapeDeclaree(refLot, msg.sender, Etat.Cree);
     }
