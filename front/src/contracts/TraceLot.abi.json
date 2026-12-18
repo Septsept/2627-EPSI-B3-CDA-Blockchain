@@ -1,0 +1,279 @@
+[
+  {
+    "inputs": [],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "inputs": [],
+    "name": "EtapeHorsOrdre",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "LotDejaExistant",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "LotInconnu",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NonAutorise",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "enum TraceLot.Role",
+        "name": "requis",
+        "type": "uint8"
+      }
+    ],
+    "name": "RoleManquant",
+    "type": "error"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "refLot",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "acteur",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "enum TraceLot.Etat",
+        "name": "nouvelEtat",
+        "type": "uint8"
+      }
+    ],
+    "name": "EtapeDeclaree",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "compte",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "enum TraceLot.Role",
+        "name": "role",
+        "type": "uint8"
+      }
+    ],
+    "name": "RoleAttribue",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "compte",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "enum TraceLot.Role",
+        "name": "role",
+        "type": "uint8"
+      }
+    ],
+    "name": "RoleRetire",
+    "type": "event"
+  },
+  {
+    "inputs": [],
+    "name": "admin",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "compte",
+        "type": "address"
+      },
+      {
+        "internalType": "enum TraceLot.Role",
+        "name": "role",
+        "type": "uint8"
+      }
+    ],
+    "name": "attribuerRole",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "refLot",
+        "type": "bytes32"
+      }
+    ],
+    "name": "consulter",
+    "outputs": [
+      {
+        "components": [
+          {
+            "internalType": "enum TraceLot.Etat",
+            "name": "etat",
+            "type": "uint8"
+          },
+          {
+            "internalType": "address",
+            "name": "producteur",
+            "type": "address"
+          },
+          {
+            "internalType": "uint64",
+            "name": "dateCreation",
+            "type": "uint64"
+          },
+          {
+            "internalType": "address",
+            "name": "transporteur",
+            "type": "address"
+          },
+          {
+            "internalType": "uint64",
+            "name": "datePriseEnCharge",
+            "type": "uint64"
+          },
+          {
+            "internalType": "address",
+            "name": "distributeur",
+            "type": "address"
+          },
+          {
+            "internalType": "uint64",
+            "name": "dateLivraison",
+            "type": "uint64"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "empreinte",
+            "type": "bytes32"
+          }
+        ],
+        "internalType": "struct TraceLot.Lot",
+        "name": "",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "refLot",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "empreinte",
+        "type": "bytes32"
+      }
+    ],
+    "name": "creerLot",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "refLot",
+        "type": "bytes32"
+      }
+    ],
+    "name": "prendreEnCharge",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "refLot",
+        "type": "bytes32"
+      }
+    ],
+    "name": "receptionner",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "compte",
+        "type": "address"
+      },
+      {
+        "internalType": "enum TraceLot.Role",
+        "name": "role",
+        "type": "uint8"
+      }
+    ],
+    "name": "retirerRole",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      },
+      {
+        "internalType": "enum TraceLot.Role",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "name": "roles",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  }
+]
